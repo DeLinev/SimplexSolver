@@ -15,10 +15,7 @@
         public Fraction(long numerator, long denominator = 1)
         {
             if (denominator == 0)
-            {
-                if (numerator == 0) { Numerator = 0; _denominator = 1; return; }
                 throw new DivideByZeroException("Знаменник не може бути нулем");
-            }
 
             if (denominator < 0) { numerator = -numerator; denominator = -denominator; }
 
@@ -53,35 +50,6 @@
 
         public double ToDouble() => (double)Numerator / Denominator;
 
-        public static Fraction FromDouble(double value, long maxDenominator = 1_000_000)
-        {
-            if (value == 0) return Zero;
-
-            bool negative = value < 0;
-            value = Math.Abs(value);
-
-            long bestNum = 1, bestDen = 1;
-            double bestError = double.MaxValue;
-
-            // Stern–Brocot tree
-            long lNum = 0, lDen = 1, rNum = 1, rDen = 0;
-            for (int i = 0; i < 1000; i++)
-            {
-                long mNum = lNum + rNum;
-                long mDen = lDen + rDen;
-                if (mDen > maxDenominator) break;
-
-                double error = Math.Abs((double)mNum / mDen - value);
-                if (error < bestError) { bestError = error; bestNum = mNum; bestDen = mDen; }
-                if (error < 1e-10) break;
-
-                if ((double)mNum / mDen < value) { lNum = mNum; lDen = mDen; }
-                else { rNum = mNum; rDen = mDen; }
-            }
-
-            return new Fraction(negative ? -bestNum : bestNum, bestDen);
-        }
-
         public static bool TryParse(string input, out Fraction result)
         {
             result = Zero;
@@ -94,7 +62,7 @@
             {
                 if (long.TryParse(input[..slashIndex], out long num) &&
                     long.TryParse(input[(slashIndex + 1)..], out long den) &&
-                    den != 0)
+                    num != long.MinValue && den != long.MinValue && den != 0)
                 {
                     result = new Fraction(num, den);
                     return true;
@@ -102,16 +70,26 @@
                 return false;
             }
 
-            if (double.TryParse(input,
-                    System.Globalization.NumberStyles.Any,
+            if (!decimal.TryParse(input,
+                    System.Globalization.NumberStyles.Float,
                     System.Globalization.CultureInfo.InvariantCulture,
-                    out double d))
+                    out var value))
+                return false;
+
+            // Shift the decimal point until the numerator is integral.
+            long denominator = 1;
+            while (value != decimal.Truncate(value))
             {
-                result = FromDouble(d);
-                return true;
+                if (denominator > long.MaxValue / 10 || Math.Abs(value) > long.MaxValue / 10m)
+                    return false;
+
+                value *= 10;
+                denominator *= 10;
             }
 
-            return false;
+            if (Math.Abs(value) > long.MaxValue) return false;
+            result = new Fraction((long)value, denominator);
+            return true;
         }
 
         public int CompareTo(Fraction other) => (this < other) ? -1 : (this > other) ? 1 : 0;

@@ -52,9 +52,6 @@
         public static bool operator >(MValue a, MValue b)
             => b < a;
 
-        //public static implicit operator MValue(double value)
-        //    => new(Fraction.FromDouble(value));
-
         public static implicit operator MValue(Fraction f) => new(f);
         public static implicit operator MValue(int v) => new(new Fraction(v));
 

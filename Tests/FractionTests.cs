@@ -11,6 +11,9 @@ public class FractionTests
     [InlineData(" -8 / -6 ", 4, 3)]
     [InlineData("0.125", 1, 8)]
     [InlineData("-1,25", -5, 4)]
+    [InlineData("2500", 2500, 1)]
+    [InlineData("-1250.25", -5001, 4)]
+    [InlineData("0.0001", 1, 10000)]
     public void TryParse_ReducesCoefficientsAndNormalizesSigns(string input, int numerator, int denominator)
     {
         Assert.True(Fraction.TryParse(input, out var result));
@@ -27,6 +30,12 @@ public class FractionTests
     [InlineData("/2")]
     [InlineData("3/")]
     [InlineData("1.2,3")]
+    [InlineData("NaN")]
+    [InlineData("Infinity")]
+    [InlineData("9223372036854775808")]
+    [InlineData("-9223372036854775808/1")]
+    [InlineData("1/-9223372036854775808")]
+    [InlineData("0.0000000000000000001")]
     public void TryParse_RejectsInvalidCoefficients(string input)
     {
         Assert.False(Fraction.TryParse(input, out var result));
@@ -70,5 +79,6 @@ public class FractionTests
     public void Division_ByZeroThrows()
     {
         Assert.Throws<DivideByZeroException>(() => Fraction.One / Fraction.Zero);
+        Assert.Throws<DivideByZeroException>(() => Fraction.Zero / Fraction.Zero);
     }
 }
