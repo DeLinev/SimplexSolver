@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
@@ -17,7 +17,7 @@ namespace SimplexMethodApp.Validators
             ErrorMessage = ErrorMsg;
         }
 
-        protected override ValidationResult IsValid(object value, ValidationContext ctx)
+        protected override ValidationResult? IsValid(object? value, ValidationContext ctx)
         {
             if (value is string str && int.TryParse(str, out int n) && n >= _min && n <= _max)
                 return ValidationResult.Success;
