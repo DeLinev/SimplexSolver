@@ -176,6 +176,18 @@ public class SimplexSolverTests
     }
 
     [Fact]
+    public void Solve_ReusingTheServicePreservesPreviousSteps()
+    {
+        var first = _solver.Solve(Example());
+        var originalSteps = first.Steps.ToArray();
+
+        var second = _solver.Solve(Example());
+
+        Assert.NotSame(first.Steps, second.Steps);
+        Assert.Equal(originalSteps, first.Steps);
+    }
+
+    [Fact]
     public void Solve_HonorsCancellation()
     {
         var token = new CancellationToken(canceled: true);

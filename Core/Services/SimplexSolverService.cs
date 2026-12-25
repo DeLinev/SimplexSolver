@@ -7,14 +7,12 @@ namespace SimplexMethodApp.Services
 {
     public class SimplexSolverService : ISimplexSolverService
     {
-        public List<SimplexStep> Steps { get; init; } = new();
-
         public SimplexSolution Solve(LinearProgrammingProblem problem, CancellationToken token = default)
         {
-            Steps.Clear();
+            var steps = new List<SimplexStep>();
             int optSign = problem.OptimizationType == OptimizationType.Maximize ? 1 : -1;
-            var normalizedProblem = NormalizeRhs(problem);
-            var table = ConvertToStandardForm(normalizedProblem, optSign);
+            var normalizedProblem = NormalizeRhs(problem, steps);
+            var table = ConvertToStandardForm(normalizedProblem, optSign, steps);
             RecalculateTable(table);
 
             int iteration = 1;
@@ -33,7 +31,7 @@ namespace SimplexMethodApp.Services
 
                     if (HasArtificialVariablesInBasis(table))
                     {
-                        Steps.Add(new SimplexStep
+                        steps.Add(new SimplexStep
                         {
                             Type = StepType.Finish,
                             Title = "Розв'язку не існує",
@@ -46,7 +44,7 @@ namespace SimplexMethodApp.Services
                         return new SimplexSolution
                         {
                             Status = SolutionStatus.Infeasible,
-                            Steps = [.. Steps]
+                            Steps = steps
                         };
                     }
 
@@ -68,7 +66,7 @@ namespace SimplexMethodApp.Services
                     var solution = ExtractSolution(table);
                     var optimalValue = table.ObjectiveFunctionValue.Regular;
 
-                    Steps.Add(new SimplexStep
+                    steps.Add(new SimplexStep
                     {
                         Type = StepType.Finish,
                         Title = hasAlternativeOptimum 
@@ -86,7 +84,7 @@ namespace SimplexMethodApp.Services
                         Status = hasAlternativeOptimum 
                             ? SolutionStatus.AlternateOptimum 
                             : SolutionStatus.Optimal,
-                        Steps = Steps,
+                        Steps = steps,
                         OptimalValue = optimalValue,
                         VariableValues = solution
                     };
@@ -100,7 +98,7 @@ namespace SimplexMethodApp.Services
                     table.LeavingRowIndex = null;
                     table.QValues = new Fraction?[table.Plan.Length];
 
-                    Steps.Add(new SimplexStep
+                    steps.Add(new SimplexStep
                     {
                         Type = StepType.Finish,
                         Title = "Функція необмежена",
@@ -113,14 +111,14 @@ namespace SimplexMethodApp.Services
                     return new SimplexSolution()
                     {
                         Status = SolutionStatus.Unbounded,
-                        Steps = Steps
+                        Steps = steps
                     };
                 }
 
                 table.EnteringColumnIndex = enteringCol;
                 table.LeavingRowIndex = leavingRow;
 
-                Steps.Add(new SimplexStep
+                steps.Add(new SimplexStep
                 {
                     Type = StepType.Iteration,
                     Title = $"Ітерація {iteration}",
@@ -136,7 +134,7 @@ namespace SimplexMethodApp.Services
             }
         }
 
-        private LinearProgrammingProblem NormalizeRhs(LinearProgrammingProblem problem)
+        private LinearProgrammingProblem NormalizeRhs(LinearProgrammingProblem problem, List<SimplexStep> steps)
         {
             bool hasNegativeRhs = false;
 
@@ -176,7 +174,7 @@ namespace SimplexMethodApp.Services
 
             if (hasNegativeRhs)
             {
-                Steps.Add(new SimplexStep
+                steps.Add(new SimplexStep
                 {
                     Type = StepType.OriginalProblem,
                     Title = "Нормалізація правої частини",
@@ -188,7 +186,7 @@ namespace SimplexMethodApp.Services
             return normalizedProblem;
         }
 
-        private SimplexTable ConvertToStandardForm(LinearProgrammingProblem problem, int optSign)
+        private SimplexTable ConvertToStandardForm(LinearProgrammingProblem problem, int optSign, List<SimplexStep> steps)
         {
             int n = problem.ConstraintCount;
             int origCols = problem.VariableCount;
@@ -322,7 +320,7 @@ namespace SimplexMethodApp.Services
                   (optSign == 1 ? "-M" : "+M") + " у цільовій функції (M-метод)."
                 : "Нерівності перетворено на рівності за допомогою балансуючих змінних.";
 
-            Steps.Add(new SimplexStep
+            steps.Add(new SimplexStep
             {
                 Type = StepType.StandardFormConversion,
                 Title = "Підготовка задачі до симплекс-методу",
