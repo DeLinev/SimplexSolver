@@ -8,7 +8,9 @@ A Windows app for maximizing or minimizing a linear objective with nonnegative v
 
 ## Run on Windows
 
-Install the .NET 10 SDK, then run these commands from the repository root. Skip the first command if the MAUI Windows workload is already installed.
+For a packaged build, check [GitHub Releases](https://github.com/DeLinev/SimplexSolver/releases). Extract the entire Windows x64 ZIP and run `SimplexMethodApp.exe`.
+
+To build from source, install the .NET 10 SDK and run these commands from the repository root. Skip the first command if the MAUI Windows workload is already installed.
 
 ```powershell
 dotnet workload install maui-windows
