@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="Core/SimplexSolver.Core.csproj" />
   <Project Path="SimplexMethodApp.csproj" />
+  <Project Path="Tests/SimplexSolver.Tests.csproj" />
 </Solution>
