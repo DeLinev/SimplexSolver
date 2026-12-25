@@ -4,7 +4,7 @@ A Windows app for maximizing or minimizing a linear objective with nonnegative v
 
 | Constraints and optimal solution | First simplex pivot |
 | --- | --- |
-| [![Constraints and maximum of 9 at (1, 3)](docs/screenshots/result.jpg)](docs/screenshots/result.jpg) | [![First tableau with pivot 2 highlighted in orange](docs/screenshots/pivot.jpg)](docs/screenshots/pivot.jpg) |
+| [![Constraints and maximum of 9 at (1, 3)](docs/screenshots/result.png)](docs/screenshots/result.png) | [![First tableau with pivot 2 highlighted in orange](docs/screenshots/pivot.png)](docs/screenshots/pivot.jpg) |
 
 ## Run on Windows
 
