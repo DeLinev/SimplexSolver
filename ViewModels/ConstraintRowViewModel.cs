@@ -3,8 +3,7 @@ using System.Collections.ObjectModel;
 
 namespace SimplexMethodApp.ViewModels
 {
-    [ObservableObject]
-    public partial class ConstraintRowViewModel
+    public partial class ConstraintRowViewModel : ObservableObject
     {
         public ObservableCollection<ConstraintCoeffViewModel> Coefficients { get; set; } = new();
         public ObservableCollection<string> SignOptions { get; set; } = new(["≤", "=", "≥"]);

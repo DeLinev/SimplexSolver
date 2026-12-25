@@ -8,6 +8,7 @@ using SimplexMethodApp.Utilities;
 using SimplexMethodApp.Validators;
 using SimplexMethodApp.ViewModels.Simplex;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SimplexMethodApp.ViewModels
 {
@@ -38,13 +39,13 @@ namespace SimplexMethodApp.ViewModels
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsCustomVariableCount))]
-        public partial string SelectedVariableOption { get; set; }
+        public partial string SelectedVariableOption { get; set; } = "2";
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsCustomConstraintCount))]
-        public partial string SelectedConstraintOption { get; set; }
+        public partial string SelectedConstraintOption { get; set; } = "2";
 
         [ObservableProperty]
-        public partial string SelectedOptimizationOption { get; set; }
+        public partial string SelectedOptimizationOption { get; set; } = "max";
 
         public bool IsCustomVariableCount => SelectedVariableOption == "Інше...";
         public bool IsCustomConstraintCount => SelectedConstraintOption == "Інше...";
@@ -53,12 +54,12 @@ namespace SimplexMethodApp.ViewModels
         [NotifyDataErrorInfo]
         [PositiveInteger(MinVariables, MaxVariables, "Значення кількості змінних має бути між 2 та 20")]
         [NotifyCanExecuteChangedFor(nameof(SolveCommand))]
-        public partial string CustomVariableCount { get; set; }
+        public partial string CustomVariableCount { get; set; } = "2";
         [ObservableProperty]
         [NotifyDataErrorInfo]
         [PositiveInteger(MinConstraints, MaxConstraints, "Значення кількості умов-обмежень має бути між 2 та 20")]
         [NotifyCanExecuteChangedFor(nameof(SolveCommand))]
-        public partial string CustomConstraintCount { get; set; }
+        public partial string CustomConstraintCount { get; set; } = "2";
 
         public ObservableRangeCollection<ObjTermViewModel> ObjectiveCoefficients { get; } = new();
         public ObservableRangeCollection<ConstraintRowViewModel> Constraints { get; } = new();
@@ -70,21 +71,18 @@ namespace SimplexMethodApp.ViewModels
         public partial bool IsSolutionVisible { get; set; }
 
         [ObservableProperty]
-        public partial string OptimalValue { get; set; }
+        public partial string OptimalValue { get; set; } = string.Empty;
 
         [ObservableProperty]
-        public partial string OptimalVariables { get; set; }
+        public partial string OptimalVariables { get; set; } = string.Empty;
 
         [ObservableProperty]
-        public partial string SolutionStatusText { get; set; }
-
-        [ObservableProperty]
-        public partial Color SolutionStatusColor { get; set; }
+        public partial Color SolutionStatusColor { get; set; } = Colors.Transparent;
 
         public ObservableCollection<SolutionStepViewModel> SolutionSteps { get; } = new();
 
         [RelayCommand]
-        private async Task Clear()
+        private void Clear()
         {
             InitializeDefaults();
             UpdateValidationErrors();
@@ -252,7 +250,9 @@ namespace SimplexMethodApp.ViewModels
             SolveCommand.NotifyCanExecuteChanged();
         }
 
-        private bool TryBuildProblem(out LinearProgrammingProblem problem, out List<string> errorMessages)
+        private bool TryBuildProblem(
+            [NotNullWhen(true)] out LinearProgrammingProblem? problem,
+            out List<string> errorMessages)
         {
             errorMessages = new List<string>();
             problem = null;
@@ -297,7 +297,7 @@ namespace SimplexMethodApp.ViewModels
                         _ => throw new InvalidOperationException("Невідомий знак обмеження")
                     }; 
                 } 
-                catch (InvalidOperationException e)
+                catch (InvalidOperationException)
                 {
                     errorMessages.Add($"Невірний знак обмеження в умові {i + 1}");
                 }

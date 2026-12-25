@@ -2,7 +2,7 @@
 {
     public class SimplexTableRowViewModel
     {
-        public List<SimplexTableCellViewModel> Cells { get; set; }
+        public required List<SimplexTableCellViewModel> Cells { get; set; }
         public bool IsLeavingRow { get; set; }
 
         public Color RowBackground => IsLeavingRow

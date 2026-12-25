@@ -4,8 +4,8 @@ namespace SimplexMethodApp.ViewModels.Simplex
 {
     public class SolutionStepViewModel
     {
-        public string Title { get; init; }
-        public string Description { get; init; }
+        public required string Title { get; init; }
+        public required string Description { get; init; }
         public StepType Type { get; init; }
         public bool HasTable { get; init; }
         public List<SimplexTableRowViewModel> TableRows { get; init; } = new();
