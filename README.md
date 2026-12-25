@@ -2,6 +2,10 @@
 
 A Windows app for maximizing or minimizing a linear objective with nonnegative variables. The Ukrainian interface shows each simplex tableau and highlights the pivot. The solver uses fraction arithmetic and the Big M method for `≥` and `=` constraints.
 
+| Constraints and optimal solution | First simplex pivot |
+| --- | --- |
+| [![Constraints and maximum of 9 at (1, 3)](docs/screenshots/result.jpg)](docs/screenshots/result.jpg) | [![First tableau with pivot 2 highlighted in orange](docs/screenshots/pivot.jpg)](docs/screenshots/pivot.jpg) |
+
 ## Run on Windows
 
 Install the .NET 10 SDK, then run these commands from the repository root. Skip the first command if the MAUI Windows workload is already installed.
